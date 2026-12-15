@@ -1,14 +1,15 @@
-# AuditOpquast — Opquast Quality Web v4 Audit Framework
+# AuditOpquast — Opquast Quality Web v4 + RGAA 4.1 Audit Framework
 
-> **Version MVC allégée** — Tests Opquast uniquement (sans axe-core, RGAA, WCAG, tests clavier, responsive).
+> **Version MVC allégée** — Tests Opquast + RGAA (sans axe-core, WCAG, tests clavier, responsive).
 
-Un framework Python léger et modulaire pour auditer la qualité web selon le référentiel **Opquast Qualité Web v4** (2020).
+Un framework Python léger et modulaire pour auditer la qualité web selon les référentiels **Opquast Qualité Web v4** (2020) et **RGAA 4.1** (2023).
 
 ## 🚀 Installation
 
 ```bash
 # Cloner le projet
-cd auditpy
+git clone https://github.com/jcfauquenot/auditcoop.git
+cd auditcoop
 
 # Créer un environnement virtuel
 python -m venv .venv
@@ -25,7 +26,7 @@ playwright install chromium
 ## 📋 Utilisation
 
 ```bash
-# Audit basique (20 pages max, rapport Excel)
+# Audit complet Opquast + RGAA (20 pages max, rapport Excel)
 python main.py https://exemple.fr
 
 # Audit complet avec options
@@ -44,6 +45,9 @@ python main.py https://exemple.fr --ignorer-robots
 
 # Mode headed (navigateur visible pour debug)
 python main.py https://exemple.fr --headed
+
+# Opquast seulement (sans RGAA)
+python main.py https://exemple.fr --no-rgaa
 ```
 
 ### Options principales
@@ -54,27 +58,29 @@ python main.py https://exemple.fr --headed
 | `--max-depth` | 3 | Profondeur max de crawl |
 | `--scope` | multi_page | `single_page`, `multi_page`, `full_site`, `sitemap`, `url_list` |
 | `--format` | excel | Formats: `excel`, `html`, `json` (séparés par virgules) |
-| `--sortie` | rapport_opquast | Nom de base des fichiers de sortie |
+| `--sortie` | rapport_opquast_rgaa | Nom de base des fichiers de sortie |
 | `--output-dir` | ./reports | Dossier de destination |
 | `--ignorer-robots` | false | Ignorer robots.txt |
 | `--no-site-checks` | false | Désactiver vérifications serveur (HTTPS, en-têtes, etc.) |
-| `--no-manual-rules` | false | Ne pas inclure les 21 règles manuelles |
+| `--no-manual-rules` | false | Ne pas inclure les règles manuelles |
+| `--no-rgaa` | false | Désactiver les tests RGAA (Opquast seulement) |
 | `--viewport` | 1280x800 | Taille viewport `WxH` |
 | `--timeout` | 30000 | Timeout page en ms |
 
 ## 📊 Rapports générés
 
 ### Excel (`.xlsx`)
-- **Constats Opquast** : Tous les constats automatisés triés par gravité
+- **Constats Opquast+RGAA** : Tous les constats automatisés triés par gravité (colonnes Opquast + RGAA)
 - **Opquast à vérifier** : 21 règles nécessitant un jugement humain (C/NC/NA)
+- **RGAA à vérifier** : 49 critères nécessitant un jugement humain (C/NC/NA)
 - **Pages** : Liste des pages auditées avec score Opquast
 - **Statistiques** : Score global, répartition par gravité, top 10 règles/pages
 
 ### HTML (`.html`)
 Rapport interactif avec :
 - Score global et métriques clés
-- Constats groupés par gravité (détails dépliables)
-- Liste des vérifications manuelles
+- Constats groupés par gravité (détails dépliables, refs Opquast en bleu · RGAA en vert)
+- Listes des vérifications manuelles séparées Opquast / RGAA
 - Tableau des pages auditées
 
 ### JSON (`.json`)
@@ -83,7 +89,7 @@ Export complet pour intégration CI/CD ou traitement ultérieur.
 ## 🏗️ Architecture MVC
 
 ```
-auditpy/
+auditcoop/
 ├── main.py                    # Point d'entrée CLI
 ├── requirements.txt
 ├── README.md
@@ -93,14 +99,14 @@ auditpy/
     │   ├── __init__.py
     │   ├── violation.py       # OpquastViolation, ViolationSeverity, règles manuelles
     │   ├── audit.py           # AuditConfig, AuditResult, PageAuditResult, AuditStatistics
-    │   └── reference.py       # Mappings règles Opquast (page + site)
+    │   └── reference.py       # Mappings Opquast + RGAA (106 critères, 13 thèmes)
     ├── controllers/           # Orchestration
     │   ├── __init__.py
     │   └── audit_controller.py # Crawl + audit + statistiques
     ├── services/              # Services externes
     │   ├── __init__.py
     │   ├── browser.py         # Wrapper Playwright (navigation, crawl, robots.txt, sitemap)
-    │   └── opquast_tester.py  # Logique tests Opquast (page + site)
+    │   └── opquast_tester.py  # Logique tests Opquast + RGAA (page + site)
     ├── views/                 # Générateurs de rapports
     │   ├── __init__.py
     │   ├── excel_report.py
@@ -112,9 +118,9 @@ auditpy/
         └── formatters.py      # Formatage durée, scores, gravités
 ```
 
-## 🔧 Tests Opquast couverts
+## 🔧 Tests couverts
 
-### Niveau Page (automatisés dans le navigateur)
+### Opquast v4 — Niveau Page (automatisés)
 - **Méta-données** : description, titre, favicon, langue, charset
 - **Viewport** : présence, zoom autorisé
 - **Formulaires** : labels, types appropriés (email, tel, url, search, password)
@@ -124,7 +130,7 @@ auditpy/
 - **HTTPS** : contenu mixte (HTTP dans page HTTPS)
 - **Titres** : détection titres dupliqués inter-pages
 
-### Niveau Site (vérifications serveur)
+### Opquast v4 — Niveau Site (vérifications serveur)
 - **HTTPS/HSTS** : redirection HTTP→HTTPS, en-tête HSTS
 - **En-têtes sécurité** : CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy
 - **Divulgation** : Server, X-Powered-By, versions
@@ -133,15 +139,24 @@ auditpy/
 - **404** : code 404 correct, page personnalisée
 - **WWW/non-WWW** : cohérence des deux variantes
 
-### Règles manuelles (21 règles — jugement humain)
-Incluses dans l'onglet "Opquast à vérifier" du rapport Excel (C/NC/NA) :
-- Données personnelles, cookies, achat sans compte
-- Disponibilité/livraison/frais avant commande
-- Prix TTC/HT, champs obligatoires, erreurs formulaires
-- Messages de confirmation, immatriculation, 2 moyens de contact
-- Alternatives images, transcriptions audio/vidéo
-- Libellés liens, avertissement nouvelles fenêtres
-- Navigation clavier, limites de temps, couleur seule, styles désactivés
+### RGAA 4.1 — Automatisés (56 critères testables)
+| Thème | Critères | Exemples |
+|-------|----------|----------|
+| 1. Images | 1.1–1.8 | alt manquants, images décoratives, SVG, images-map |
+| 2. Cadres | 2.1 | titres iframes |
+| 3. Couleurs | 3.2 | contraste (basique) |
+| 4. Multimédia | 4.1–4.3 | sous-titres vidéo, transcription audio |
+| 5. Tableaux | 5.1–5.2, 5.4, 5.7 | caption, en-têtes, association cellules |
+| 6. Liens | 6.2, 6.6 | nom accessible, liens d'évitement |
+| 8. Éléments obligatoires | 8.1–8.3, 8.9 | langue, titres, IDs uniques |
+| 9. Structure | 9.1–9.3 | titres (h1, ordre), landmarks, listes |
+| 10. Présentation | 10.11 | reflow 320px |
+| 11. Formulaires | 11.1, 11.3, 11.9 | labels, champs obligatoires, boutons |
+| 12. Navigation | 12.7 | liens d'évitement |
+
+### Règles manuelles (jugement humain)
+- **Opquast** : 21 règles (données personnelles, cookies, achat sans compte, prix, formulaires, alternatives images, navigation clavier, couleur seule, etc.)
+- **RGAA** : 49 critères (pertinence alternatives, CAPTCHA, lecteurs média, contrastes inversés, ARIA, focus visible, ordre lecture, anti-robot, temps session, contenus en mouvement, etc.)
 
 ## 📦 Dépendances
 
@@ -150,22 +165,31 @@ Incluses dans l'onglet "Opquast à vérifier" du rapport Excel (C/NC/NA) :
 | `playwright` | ≥1.40 | Automatisation navigateur (Chromium) |
 | `openpyxl` | ≥3.1 | Génération rapports Excel |
 
-**Pas de dépendances lourdes** : pas d'axe-core, pas de RGAA/WCAG, pas de tests clavier/responsive complexes.
+**Pas de dépendances lourdes** : pas d'axe-core, pas de WCAG, pas de tests clavier/responsive complexes.
 
-## 📄 Licence
+## 📄 Licences
 
-- Code : MIT
-- Règles Opquast : © Opquast, licence **CC BY-SA 4.0** — https://www.opquast.com
+| Composant | Licence | Source |
+|-----------|---------|--------|
+| **Code de ce projet** | **MIT** | — |
+| **Règles Opquast Qualité Web v4** | **CC BY-SA 4.0** | © Opquast — https://www.opquast.com |
+| **RGAA 4.1 (Référentiel Général d'Amélioration de l'Accessibilité)** | **Etalab-2.0** | © DINUM — https://accessibilite.numerique.gouv.fr/ |
+
+> **⚠️ Important pour usage public** :
+> - Le **code** (MIT) : libre, utilisation commerciale autorisée, conservation notice copyright.
+> - Les **règles Opquast** (CC BY-SA 4.0) : partage à l'identique obligatoire. Si vous diffusez un rapport contenant les libellés des règles Opquast, vous devez le partager sous CC BY-SA 4.0 et créditer Opquast.
+> - Le **RGAA** (Etalab-2.0) : licence ouverte type BSD, réutilisation libre avec mention de la source (DINUM).
 
 ## 🤝 Contribution
 
 Les contributions sont les bienvenues ! Merci de :
 1. Respecter l'architecture MVC
-2. Ajouter des tests pour les nouvelles règles Opquast
+2. Ajouter des tests pour les nouvelles règles Opquast/RGAA
 3. Maintenir la légèreté (pas de dépendances inutiles)
 
 ## 📚 Références
 
-- [Opquast Qualité Web v4](https://www.opquast.com/fr/qualite-web/referentiel/)
+- [Opquast Qualité Web v4](https://www.opquast.com/fr/qualite-web/referentiel/) — CC BY-SA 4.0
+- [RGAA 4.1](https://accessibilite.numerique.gouv.fr/methode/rgaa/) — Etalab-2.0
 - [Playwright Python](https://playwright.dev/python/)
 - [OpenPyXL](https://openpyxl.readthedocs.io/)
