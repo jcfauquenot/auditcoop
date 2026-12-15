@@ -1,4 +1,4 @@
-# AuditOpquast — Opquast Quality Web v4 + RGAA 4.1 Audit Framework
+# auditcoop — Opquast Quality Web v4 + RGAA 4.1 Audit Framework
 
 > **Version MVC allégée** — Tests Opquast + RGAA (sans axe-core, WCAG, tests clavier, responsive).
 

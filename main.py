@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Audit Opquast Qualité Web v4 + RGAA 4.1 — Point d'entrée principal
-==================================================================
+auditcoop — Opquast Quality Web v4 + RGAA 4.1 Audit Framework
+==============================================================
 
 Version MVC allégée — Tests Opquast + RGAA (sans axe-core/WCAG).
 
@@ -31,7 +31,7 @@ from auditcore.views.json_report import JsonReportGenerator
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Audit Opquast Qualité Web v4 + RGAA 4.1 d'un site",
+        description="auditcoop — Opquast Quality Web v4 + RGAA 4.1",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Exemples :
@@ -56,7 +56,7 @@ Exemples :
     parser.add_argument("--no-rgaa", action="store_true", help="Désactiver les tests RGAA (Opquast seulement)")
     parser.add_argument("--viewport", default="1280x800", help="Taille viewport WxH (défaut: 1280x800)")
     parser.add_argument("--timeout", type=int, default=30000, help="Timeout page en ms (défaut: 30000)")
-    parser.add_argument("--user-agent", default="AuditOpquastRgaa/1.0 (+https://github.com/auditopquast)", help="User-Agent personnalisé")
+    parser.add_argument("--user-agent", default="auditcoop/1.0 (+https://github.com/jcfauquenot/auditcoop)", help="User-Agent personnalisé")
     parser.add_argument("--headless", action="store_true", help="Mode headless (défaut: True)")
     parser.add_argument("--headed", action="store_true", help="Mode headed (visible browser)")
 
@@ -110,7 +110,7 @@ def main():
     output_dir = Path(config.output_directory)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"🔍 Audit Opquast : {config.start_url}")
+    print(f"🔍 auditcoop : {config.start_url}")
     print(f"   Pages max : {config.max_pages} | Profondeur : {config.max_depth} | Formats : {', '.join(config.output_formats)}")
     print(f"   Sortie : {output_dir / config.report_name}")
     print()

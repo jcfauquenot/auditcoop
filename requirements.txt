@@ -1,4 +1,4 @@
-# AuditOpquast - Opquast Quality Web v4 Audit Framework
+# auditcoop - Opquast Quality Web v4 + RGAA 4.1 Audit Framework
 # Lightweight MVC framework for Opquast automated testing
 
 # Core dependencies

@@ -51,7 +51,7 @@ class HtmlReportGenerator:
         out = [f"""<!doctype html>
 <html lang="fr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Audit Opquast Qualité Web v4 + RGAA 4.1</title>
+<title>auditcoop — Opquast Quality Web v4 + RGAA 4.1</title>
 <style>
 body{{font:16px/1.5 system-ui,sans-serif;max-width:70rem;margin:auto;padding:1rem;background:#fff;color:#1a1a1a}}
 pre{{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f2f2;padding:.5rem;border-radius:4px}}
@@ -77,7 +77,7 @@ details{{margin:.5rem 0}}
 .ref-rgaa{{color:#059669}}
 </style>
 <main>
-<h1>Audit Opquast Qualité Web v4 + RGAA 4.1</h1>
+<h1>auditcoop — Opquast Quality Web v4 + RGAA 4.1</h1>
 
 <div class="card">
 <p><strong>Date :</strong> {date.today():%d/%m/%Y} — <strong>Pages auditées :</strong> {stats.total_pages_audited} — <strong>Constats :</strong> {stats.total_violations}</p>

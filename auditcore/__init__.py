@@ -1,8 +1,9 @@
 """
-AuditCore - Opquast Quality Web Audit Framework
-================================================
+auditcore - Opquast Quality Web + RGAA 4.1 Audit Framework
+===========================================================
 
-A lightweight MVC-based framework for auditing web quality (Opquast Quality Web v4).
+A lightweight MVC-based framework for auditing web quality (Opquast Quality Web v4)
+and accessibility (RGAA 4.1).
 
 Architecture:
 - Models: Data structures for audit results, violations, statistics
@@ -11,13 +12,13 @@ Architecture:
 - Services: External integrations (Playwright browser automation)
 - Utils: Helpers, URL handling, formatters
 
-Author: AuditOpquast Team
+Author: auditcoop Team
 License: MIT
 Version: 1.0.0
 """
 
 __version__ = "1.0.0"
-__author__ = "AuditOpquast Team"
+__author__ = "auditcoop Team"
 __license__ = "MIT"
 
 from auditcore.models.audit import AuditConfig, AuditResult, PageAuditResult, AuditStatistics, AuditStatus, AuditScope

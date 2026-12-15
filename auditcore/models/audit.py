@@ -54,7 +54,7 @@ class AuditConfig:
     # Browser configuration
     viewport_width: int = 1280
     viewport_height: int = 800
-    user_agent: str = "AuditOpquast/1.0 (+https://github.com/auditopquast)"
+    user_agent: str = "auditcoop/1.0 (+https://github.com/jcfauquenot/auditcoop)"
     wait_for_load: str = "networkidle"  # load, domcontentloaded, networkidle
     page_timeout: int = 30000
     javascript_enabled: bool = True
