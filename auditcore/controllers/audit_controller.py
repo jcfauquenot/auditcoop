@@ -160,15 +160,18 @@ class AuditController:
 
                 print(f"[{pages_audited + 1}/{self.config.max_pages}] {final_url}")
 
+                # Get page title safely (can be None if page not loaded properly)
+                page_title = (page.title() or "").strip()
+
                 # Run page-level Opquast tests
                 is_https = final_url.startswith("https")
-                violations = self.tester.test_page(page, final_url, page.title(), is_https)
+                violations = self.tester.test_page(page, final_url, page_title, is_https)
 
                 # Create page result
                 page_result = PageAuditResult(
                     url=url,
                     final_url=final_url,
-                    title=page.title(),
+                    title=page_title,
                     status_code=response.status,
                     violations=violations,
                     tested_at=__import__("datetime").datetime.now(),
@@ -178,13 +181,14 @@ class AuditController:
                 page_result.calculate_score()
 
                 # Track titles for duplicate detection
-                page_titles.setdefault(page.title(), []).append(final_url)
+                page_titles.setdefault(page_title, []).append(final_url)
 
                 self.result.page_results.append(page_result)
                 pages_audited += 1
 
             except Exception as e:
-                self.result.errors.append({"url": url, "error": str(e).splitlines()[0]})
+                import traceback
+                self.result.errors.append({"url": url, "error": traceback.format_exc()})
             finally:
                 page.close()
 

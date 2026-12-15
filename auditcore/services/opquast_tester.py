@@ -446,8 +446,8 @@ class OpquastRgaaTester:
     def _test_link_names_rgaa(self, f: dict, page_url: str, page_title: str, add):
         """RGAA 6.2 - Link accessible names."""
         for link in f.get("links", []):
-            text = link.get("text", "").strip()
-            aria_label = link.get("ariaLabel", "").strip()
+            text = (link.get("text") or "").strip()
+            aria_label = (link.get("ariaLabel") or "").strip()
             if not text and not aria_label:
                 add(
                     "rgaa-6.2-link-name",
@@ -619,10 +619,10 @@ class OpquastRgaaTester:
         """RGAA 11.3 - Required fields indication."""
         for form in f.get("forms", []):
             for inp in form.get("inputs", []):
-                if inp.get("required") and not inp.get("label", "").strip().endswith("*"):
+                label = inp.get("label") or ""
+                aria_label = inp.get("ariaLabel") or ""
+                if inp.get("required") and not label.strip().endswith("*"):
                     # Check if required is indicated in label or aria
-                    label = inp.get("label", "")
-                    aria_label = inp.get("ariaLabel", "")
                     if "*" not in label and "*" not in aria_label and "obligatoire" not in label.lower() and "required" not in aria_label.lower():
                         add(
                             "rgaa-11.3-required-indicator",
