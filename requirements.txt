@@ -1,9 +1,12 @@
-# auditcoop - Opquast Quality Web v4 + RGAA 4.1 Audit Framework
-# Lightweight MVC framework for Opquast automated testing
+# auditcoop - Opquast Quality Web v4 + RGAA 4.1 + WCAG (axe-core) Audit Framework
+# Lightweight MVC framework for Opquast/RGAA/WCAG automated testing
 
 # Core dependencies
 playwright>=1.40.0
 openpyxl>=3.1.0
+
+# Optional: WCAG testing via axe-core (enabled with --axe flag)
+axe-playwright-python>=0.1.10
 
 # Development dependencies
 # pytest>=7.0.0
