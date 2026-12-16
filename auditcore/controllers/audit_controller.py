@@ -14,6 +14,7 @@ from auditcore.models.audit import AuditConfig, AuditResult, AuditStatus, PageAu
 from auditcore.models.violation import OpquastViolation, ViolationSeverity
 from auditcore.services.browser import BrowserService, BrowserConfig, normaliser, meme_site
 from auditcore.services.opquast_tester import OpquastRgaaTester
+from auditcore.services.axe_tester import AxeTester
 
 
 class AuditController:
@@ -32,6 +33,7 @@ class AuditController:
         self.config = config
         self.browser_service: Optional[BrowserService] = None
         self.tester = OpquastRgaaTester()
+        self.axe_tester = AxeTester(tags=config.axe_tags) if config.test_axe else None
         self.result = AuditResult(config=config)
 
     def run(self) -> AuditResult:
@@ -167,6 +169,14 @@ class AuditController:
                 is_https = final_url.startswith("https")
                 violations = self.tester.test_page(page, final_url, page_title, is_https)
 
+                # Run axe-core WCAG tests (if enabled)
+                if self.axe_tester:
+                    axe_violations = self.axe_tester.test_page(page)
+                    # Set page_title on axe violations
+                    for v in axe_violations:
+                        v.page_title = page_title
+                    violations.extend(axe_violations)
+
                 # Create page result
                 page_result = PageAuditResult(
                     url=url,
@@ -256,6 +266,11 @@ class AuditController:
         stats.opquast_rules_tested = len(stats.violations_by_rule)
         stats.opquast_rules_passed = stats.opquast_rules_tested  # Approximation
         stats.opquast_manual_checks = len([v for v in all_violations if v.is_manual_check])
+        
+        # Axe-core statistics
+        axe_violations = [v for v in all_violations if v.rule_id.startswith("axe-")]
+        stats.axe_rules_tested = len(set(v.rule_id for v in axe_violations))
+        stats.axe_violations_total = len(axe_violations)
 
 
 def _make_broken_link_violation(source: str, target: str, status) -> OpquastViolation:

@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """
-auditcoop — Opquast Quality Web v4 + RGAA 4.1 Audit Framework
+auditcoop — Opquast Quality Web v4 + RGAA 4.1 + WCAG (axe-core)
 ==============================================================
 
-Version MVC allégée — Tests Opquast + RGAA (sans axe-core/WCAG).
+Version MVC allégée — Tests Opquast + RGAA + axe-core WCAG.
 
 Les règles Opquast (Qualité Web v4, 2020) sont © Opquast, licence CC BY-SA 4.0 : https://www.opquast.com
 RGAA 4.1 (2023) — © DINUM, licence Etalab-2.0 : https://accessibilite.numerique.gouv.fr/
+axe-core (WCAG) — © Deque Systems, licence MPL-2.0 : https://github.com/dequelabs/axe-core
 
 Installation :
-    pip install playwright openpyxl
+    pip install playwright openpyxl axe-playwright-python
     playwright install chromium
 
 Usage :
     python main.py https://exemple.fr --max-pages 20 --sortie rapport
     python main.py https://exemple.fr --format html,json,excel
     python main.py https://exemple.fr --no-rgaa  # Opquast seulement
+    python main.py https://exemple.fr --axe  # Avec tests WCAG axe-core
 """
 
 import argparse
@@ -54,6 +56,8 @@ Exemples :
     parser.add_argument("--no-site-checks", action="store_true", help="Désactiver les vérifications niveau site (en-têtes, HTTPS, etc.)")
     parser.add_argument("--no-manual-rules", action="store_true", help="Ne pas inclure les règles manuelles dans le rapport")
     parser.add_argument("--no-rgaa", action="store_true", help="Désactiver les tests RGAA (Opquast seulement)")
+    parser.add_argument("--axe", action="store_true", help="Activer les tests WCAG axe-core (WCAG 2.1 AA + best practices)")
+    parser.add_argument("--axe-tags", default="wcag21aa,best-practice", help="Tags axe-core à tester (défaut: wcag21aa,best-practice)")
     parser.add_argument("--viewport", default="1280x800", help="Taille viewport WxH (défaut: 1280x800)")
     parser.add_argument("--timeout", type=int, default=30000, help="Timeout page en ms (défaut: 30000)")
     parser.add_argument("--user-agent", default="auditcoop/1.0 (+https://github.com/jcfauquenot/auditcoop)", help="User-Agent personnalisé")
@@ -93,8 +97,9 @@ def build_config(args: argparse.Namespace) -> AuditConfig:
         report_name=args.sortie,
         include_site_level_checks=not args.no_site_checks,
         test_manual_rules=not args.no_manual_rules,
-        # Custom attribute for RGAA
         test_rgaa=not args.no_rgaa,
+        test_axe=args.axe,
+        axe_tags=[t.strip() for t in args.axe_tags.split(",")],
     )
 
     return config
@@ -153,6 +158,8 @@ def main():
     print(f"   Pages en erreur    : {stats.total_pages_failed}")
     print(f"   Total constats     : {stats.total_violations}")
     print(f"   Score Opquast      : {stats.opquast_score:.1f} / 100")
+    if stats.axe_rules_tested > 0:
+        print(f"   Règles axe-core    : {stats.axe_rules_tested} testées, {stats.axe_violations_total} violations")
     print(f"   Durée              : {stats.audit_duration_seconds:.1f}s")
 
     if not stats.total_pages_audited:

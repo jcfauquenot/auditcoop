@@ -63,6 +63,10 @@ class AuditConfig:
     test_manual_rules: bool = True  # Include manual check rules in report
     include_site_level_checks: bool = True  # Server-level checks (headers, HTTPS, etc.)
     test_rgaa: bool = True  # Enable RGAA 4.1 tests
+    
+    # Axe-core (WCAG) specific
+    test_axe: bool = False  # Enable axe-core WCAG tests
+    axe_tags: List[str] = field(default_factory=lambda: ["wcag21aa", "best-practice"])
 
     # Output
     output_formats: List[str] = field(default_factory=lambda: ["excel"])
@@ -113,6 +117,9 @@ class AuditConfig:
             "javascript_enabled": self.javascript_enabled,
             "test_manual_rules": self.test_manual_rules,
             "include_site_level_checks": self.include_site_level_checks,
+            "test_rgaa": self.test_rgaa,
+            "test_axe": self.test_axe,
+            "axe_tags": self.axe_tags,
             "output_formats": self.output_formats,
             "output_directory": self.output_directory,
             "report_name": self.report_name,
@@ -309,6 +316,10 @@ class AuditStatistics:
     opquast_rules_tested: int = 0
     opquast_rules_passed: int = 0
     opquast_manual_checks: int = 0
+    
+    # Axe-core (WCAG) statistics
+    axe_rules_tested: int = 0
+    axe_violations_total: int = 0
 
     # Time statistics
     audit_duration_seconds: float = 0.0
@@ -367,6 +378,10 @@ class AuditStatistics:
                 "rules_passed": self.opquast_rules_passed,
                 "manual_checks": self.opquast_manual_checks,
             },
+            "axe": {
+                "rules_tested": self.axe_rules_tested,
+                "violations_total": self.axe_violations_total,
+            } if self.axe_rules_tested > 0 else {},
             "timing": {
                 "total_seconds": round(self.audit_duration_seconds, 1),
                 "crawl_seconds": round(self.crawl_duration_seconds, 1),
